@@ -1,310 +1,72 @@
-# Hostel-Visitor-Entry-Log
-
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <stdexcept>
-using namespace std;
-
-class VsitException : public runtime_error {
-public:
-    VsitException(string msg) : runtime_error(msg) {
-    }
-};
-
-class Student {
-public:
-    string name;
-
-    Student(string n) {
-        name = n;
-    }
-
-    static bool searchStudent(string studentName) {
-        ifstream file("student.txt");
-        string line;
-
-        if (!file)
-            throw VsitException("Student file not found!");
-
-        while (getline(file, line)) {
-            if (line == studentName) {
-                file.close();
-                return true;
-            }
-        }
-
-        file.close();
-        return false;
-    }
-};
+# Hostel Visitor Management System
 
-class Visitor {
-public:
-    string studentName, visitorName, date, time;
+## About the Project
 
-    static int totalEntries;
+The Hostel Visitor Management System is a console-based application developed using the C programming language.
 
-    Visitor(string s, string v, string d, string t) {
-        studentName = s;
-        visitorName = v;
-        date = d;
-        time = t;
-    }
+It helps hostel gate staff maintain records of visitors entering and leaving the hostel. The system allows the staff to verify students, record visitor details, and maintain entry and exit records.
 
-    bool validTime() {
-        if (time.length() != 5 || time[2] != ':')
-            return false;
+The main purpose of this project is to make visitor management easier, faster, and more organized.
 
-        for (int i = 0; i < 5; i++) {
-            if (i != 2 && (time[i] < '0' || time[i] > '9'))
-                return false;
-        }
+## Features
 
-        int h = stoi(time.substr(0, 2));
-        int m = stoi(time.substr(3, 2));
+- Student verification using student records.
+- Visitor name and details entry.
+- Records visitor entry date and time.
+- Maintains visitor entry and exit records.
+- Prevents unauthorized visits by checking student availability.
+- Stores visitor records in text files.
+- Displays visitor information when required.
 
-        if (h > 23 || m > 59)
-            return false;
+## Technologies Used
 
-        return time >= "08:00" && time <= "20:00";
-    }
+- **Programming Language:** C
+- **File Handling:** Text Files
+- **Libraries:** 
+  - stdio.h
+  - stdlib.h
+  - string.h
+  - time.h
 
-    bool validDate() {
-        if (date.length() != 10 ||
-            date[2] != '-' || date[5] != '-')
-            return false;
+## Data Structures Used
 
-        for (int i = 0; i < 10; i++) {
-            if (i != 2 && i != 5 &&
-                (date[i] < '0' || date[i] > '9'))
-                return false;
-        }
+- **Structures:** To store student and visitor information.
+- **File Handling:** To permanently store student and visitor records.
 
-        return true;
-    }
-};
+## Project Files
 
-int Visitor::totalEntries = 0;
+| File Name | Purpose |
+|---|---|
+| main.c | Main source code |
+| student.txt | Stores registered student names |
+| entries.txt | Stores visitor entry and exit records |
+| README.md | Project documentation |
 
-class HostelGate {
-public:
+## How It Works
 
-    HostelGate() {
-        ifstream file("entries.txt");
-        string line;
+1. The hostel gate staff operates the system.
+2. The staff enters the student's name.
+3. The system checks whether the student is registered.
+4. If the student is found, visitor details are entered.
+5. The system records the visitor's entry.
+6. When the visitor leaves, the exit record is updated or stored.
+7. All records are maintained using file handling.
 
-        while (getline(file, line)) {
-            if (!line.empty())
-                Visitor::totalEntries++;
-        }
+## Applications
 
-        file.close();
-    }
+- College hostels
+- University campuses
+- Private hostels
+- Student accommodation facilities
 
-    int countVisitors(string name, string date) {
-        ifstream file("entries.txt");
-        string line;
-        int count = 0;
+## Future Improvements
 
-        while (getline(file, line)) {
-            int p1 = line.find('|');
-            int p2 = line.find('|', p1 + 1);
-            int p3 = line.find('|', p2 + 1);
+- Add a graphical user interface.
+- Add student ID verification.
+- Generate daily visitor reports.
+- Add password-based staff login.
+- Add search functionality for previous visitor records.
 
-            if (p1 == -1 || p2 == -1 || p3 == -1)
-                continue;
+## Author
 
-            string savedName = line.substr(0, p1);
-            string savedDate = line.substr(p2 + 1, p3 - p2 - 1);
-
-            if (savedName == name && savedDate == date)
-                count++;
-        }
-
-        file.close();
-        return count;
-    }
-
-    void addVisitor() {
-        string student, visitor, date, time;
-
-        cout << "\nEnter Student Name: ";
-        getline(cin, student);
-
-        if (!Student::searchStudent(student))
-            throw VsitException("Student not found!");
-
-        Student s(student);
-
-        cout << "\nStudent Found Successfully!";
-
-        cout << "\nEnter Visitor Name: ";
-        getline(cin, visitor);
-
-        cout << "Enter Date (DD-MM-YYYY): ";
-        getline(cin, date);
-
-        cout << "Enter Time (HH:MM): ";
-        getline(cin, time);
-
-        if (visitor.empty())
-            throw VsitException("Visitor name cannot be empty!");
-
-        if (student.find('|') != string::npos ||
-            visitor.find('|') != string::npos)
-            throw VsitException("Invalid character in name!");
-
-        Visitor v(s.name, visitor, date, time);
-
-        if (!v.validDate())
-            throw VsitException("Invalid date format!");
-
-        if (!v.validTime())
-            throw VsitException(
-                "Visiting hours are 08:00 AM to 08:00 PM!"
-            );
-
-        if (countVisitors(student, date) >= 5)
-            throw VsitException("Daily visitor limit exceeded!");
-
-        ofstream file("entries.txt", ios::app);
-
-        if (!file)
-            throw VsitException("Unable to open visitor file!");
-
-        file << v.studentName << "|"
-             << v.visitorName << "|"
-             << v.date << "|"
-             << v.time << endl;
-
-        if (!file)
-            throw VsitException("Unable to save visitor record!");
-
-        file.close();
-
-        Visitor::totalEntries++;
-
-        cout << "\nVisitor entry recorded successfully!";
-    }
-
-    void showVisitors() {
-        string searchDate;
-
-        cout << "\nEnter Date (DD-MM-YYYY): ";
-        getline(cin, searchDate);
-
-        Visitor temp("", "", searchDate, "");
-
-        if (!temp.validDate())
-            throw VsitException("Invalid date format!");
-
-        ifstream file("entries.txt");
-
-        if (!file) {
-            cout << "\nNo visitor records found!";
-            return;
-        }
-
-        string line;
-        bool found = false;
-
-        cout << "\n===== VISITOR RECORDS =====\n";
-
-        while (getline(file, line)) {
-            int p1 = line.find('|');
-            int p2 = line.find('|', p1 + 1);
-            int p3 = line.find('|', p2 + 1);
-
-            if (p1 == -1 || p2 == -1 || p3 == -1)
-                continue;
-
-            string student = line.substr(0, p1);
-            string visitor = line.substr(p1 + 1, p2 - p1 - 1);
-            string date = line.substr(p2 + 1, p3 - p2 - 1);
-            string time = line.substr(p3 + 1);
-
-            if (date == searchDate) {
-                cout << "\nStudent: " << student;
-                cout << "\nVisitor: " << visitor;
-                cout << "\nDate: " << date;
-                cout << "\nTime: " << time << endl;
-
-                found = true;
-            }
-        }
-
-        file.close();
-
-        if (!found)
-            cout << "\nNo visitors found on this date!";
-    }
-
-    void showTotal() {
-        cout << "\nTotal Visitor Entries: "
-             << Visitor::totalEntries;
-    }
-
-    void menu() {
-        int choice = 0;
-
-        do {
-            cout << "\n\n==============================";
-            cout << "\n   HOSTEL VISITOR MANAGEMENT";
-            cout << "\n==============================";
-            cout << "\n1. Add Visitor";
-            cout << "\n2. View Visitors by Date";
-            cout << "\n3. View Total Entries";
-            cout << "\n4. Exit";
-            cout << "\nEnter Choice: ";
-
-            if (!(cin >> choice)) {
-                cin.clear();
-                cin.ignore(10000, '\n');
-                cout << "\nInvalid choice!";
-                continue;
-            }
-
-            cin.ignore(10000, '\n');
-
-            try {
-                switch (choice) {
-                    case 1:
-                        addVisitor();
-                        break;
-
-                    case 2:
-                        showVisitors();
-                        break;
-
-                    case 3:
-                        showTotal();
-                        break;
-
-                    case 4:
-                        cout << "\nThank you!";
-                        break;
-
-                    default:
-                        cout << "\nInvalid choice!";
-                }
-            }
-            catch (VsitException& e) {
-                cout << "\nERROR: " << e.what();
-            }
-
-        } while (choice != 4);
-    }
-};
-
-int main() {
-    try {
-        HostelGate h;
-        h.menu();
-    }
-    catch (VsitException& e) {
-        cout << "\nERROR: " << e.what();
-    }
-
-    return 0;
-}
+Developed as a college project using C programming.
